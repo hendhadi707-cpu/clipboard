@@ -1,0 +1,73 @@
+name: Build CLIPBOARD MANAGER (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build XP-to-Windows-11 Edition (net40 x86 Portable)
+        shell: pwsh
+        run: |
+          $root = if (Test-Path "ClipboardManager.csproj") { "." } elseif (Test-Path "windows/ClipboardManager/ClipboardManager.csproj") { "windows/ClipboardManager" } else { throw "ClipboardManager project not found" }
+          $xpProj = Join-Path $root "XPTo11/ClipboardManager.XPTo11.csproj"
+          $outXp = "artifacts/ClipboardManager-XP-to-Win11-Portable"
+          dotnet restore $xpProj
+          dotnet build $xpProj -c Release -o $outXp
+
+      - name: Build Windows 10/11 Self-Contained Single-File EXE (.NET 8)
+        shell: pwsh
+        run: |
+          $root = if (Test-Path "ClipboardManager.csproj") { "." } elseif (Test-Path "windows/ClipboardManager/ClipboardManager.csproj") { "windows/ClipboardManager" } else { throw "ClipboardManager project not found" }
+          $modernProj = Join-Path $root "ClipboardManager.csproj"
+          $outModern = "artifacts/ClipboardManager-Win10-11-SingleFile"
+          dotnet restore $modernProj
+          dotnet publish $modernProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $outModern
+
+      - name: Build Windows 10/11 Setup Installer (Inno Setup 6)
+        shell: pwsh
+        run: |
+          $root = if (Test-Path "ClipboardManager.csproj") { "." } elseif (Test-Path "windows/ClipboardManager/ClipboardManager.csproj") { "windows/ClipboardManager" } else { throw "ClipboardManager project not found" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (Test-Path $iscc) {
+            $pubDir = Join-Path $root "publish/win-x64"
+            New-Item -ItemType Directory -Force -Path $pubDir | Out-Null
+            Copy-Item "artifacts/ClipboardManager-Win10-11-SingleFile/ClipboardManager.exe" $pubDir -Force
+            & $iscc (Join-Path $root "Installer/ClipboardManager.iss")
+            New-Item -ItemType Directory -Force -Path "artifacts/Installer-Win10-11" | Out-Null
+            Copy-Item (Join-Path $root "publish/installer/*.exe") "artifacts/Installer-Win10-11/" -Force
+          } else {
+            Write-Host "Inno Setup 6 not found on runner; skipping Setup.exe"
+          }
+
+      - name: Upload XP-to-Win11 Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipboardManager-XP-to-Win11-Portable
+          path: artifacts/ClipboardManager-XP-to-Win11-Portable
+
+      - name: Upload Windows 10/11 Single-File EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipboardManager-Win10-11-EXE
+          path: artifacts/ClipboardManager-Win10-11-SingleFile
+
+      - name: Upload Windows 10/11 Setup Installer Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipboardManager-Win10-11-Setup
+          path: artifacts/Installer-Win10-11
+          if-no-files-found: ignore
