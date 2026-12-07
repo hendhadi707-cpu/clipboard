@@ -1,0 +1,30 @@
+<Window x:Class="ClipboardManager.Views.ImageViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="نمایش تصویر — CLIPBOARD MANAGER"
+        Width="900" Height="640" WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="کپی در کلیپ‌بورد" Click="CopyImage_Click" Padding="14,7" Margin="0,0,8,0"/>
+                <Button Content="ذخیره در مسیر دلخواه" Click="SaveAs_Click" Padding="14,7"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock x:Name="TitleBlock" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock x:Name="MetaBlock" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </StackPanel>
+        </DockPanel>
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Image x:Name="FullImage" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </ScrollViewer>
+        </Border>
+        <TextBlock Grid.Row="2" x:Name="StatusText" Margin="0,10,0,0" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
+    </Grid>
+</Window>

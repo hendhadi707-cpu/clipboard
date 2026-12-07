@@ -1,0 +1,232 @@
+<Window x:Class="ClipboardManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:ClipboardManager.Models"
+        Title="CLIPBOARD MANAGER (XP to Windows 11) — Everything You Copy, Always Within Reach"
+        Width="1220" Height="780" MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="340"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="4,4,4,18">
+                    <TextBlock Text="CLIPBOARD MANAGER" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Windows XP SP3 to Windows 11" FontSize="11" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Stats.TotalItems, StringFormat='کل موارد: {0:N0}'}" FontSize="12" FontWeight="SemiBold"/>
+                        <TextBlock Text="میانبر سریع: Ctrl+Shift+V" FontSize="11" Margin="0,4,0,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel>
+                    <Button Content="داشبورد" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Dashboard}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="تاریخچه کلیپ‌بورد" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.History}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="گالری تصاویر" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.ImageGallery}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="علاقه‌مندی‌ها" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Favorites}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="موارد سنجاق‌شده" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Pinned}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="پوشه‌های شخصی" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Folders}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="سطل زباله" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Trash}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,0,0,4"/>
+                    <Button Content="تنظیمات" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:NavigationSection.Settings}" HorizontalContentAlignment="Left" Padding="12,8" Margin="0,8,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <ComboBox Width="120" SelectedIndex="0" SelectionChanged="SortCombo_SelectionChanged" Margin="6,0,0,0">
+                        <ComboBoxItem Content="جدیدترین"/>
+                        <ComboBoxItem Content="قدیمی‌ترین"/>
+                        <ComboBoxItem Content="پرکاربردترین"/>
+                        <ComboBoxItem Content="نوع محتوا"/>
+                    </ComboBox>
+                    <ComboBox Width="110" SelectedIndex="0" SelectionChanged="TypeCombo_SelectionChanged" Margin="6,0,0,0">
+                        <ComboBoxItem Content="همه انواع"/>
+                        <ComboBoxItem Content="متن"/>
+                        <ComboBoxItem Content="لینک"/>
+                        <ComboBoxItem Content="کد"/>
+                        <ComboBoxItem Content="تصویر"/>
+                        <ComboBoxItem Content="فایل"/>
+                    </ComboBox>
+                    <Button Content="انتخاب همه" Command="{Binding SelectAllCommand}" Padding="10,7" Margin="6,0,0,0"/>
+                </StackPanel>
+                <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" FontSize="13" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"/>
+            </DockPanel>
+
+            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                <UniformGrid Columns="4" Margin="0,0,0,10">
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="کل رکوردها" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Stats.TotalItems}" FontSize="18" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="تصاویر" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Stats.ImageCount}" FontSize="18" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="سنجاق‌شده" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Stats.PinnedCount}" FontSize="18" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="سطل زباله" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Stats.TrashCount}" FontSize="18" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <WrapPanel>
+                    <Button Content="کپی گروهی" Command="{Binding CopySelectedBulkCommand}" Padding="10,5" Margin="0,0,6,6"/>
+                    <Button Content="حذف انتخابی‌ها" Command="{Binding DeleteSelectedBulkCommand}" Padding="10,5" Margin="0,0,6,6"/>
+                    <Button Content="بازیابی از زباله" Command="{Binding RestoreSelectedBulkCommand}" Padding="10,5" Margin="0,0,6,6"/>
+                    <Button Content="خالی کردن سطل زباله" Command="{Binding EmptyTrashCommand}" Padding="10,5" Margin="0,0,6,6"/>
+                    <CheckBox Content="فقط اخیراً استفاده‌شده" IsChecked="{Binding OnlyRecentlyUsed}" VerticalAlignment="Center" Margin="8,0,0,6"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <Grid Grid.Row="2">
+                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding ActiveItem, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.Style>
+                        <Style TargetType="ListBox">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentSection}" Value="{x:Static models:NavigationSection.Settings}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.Style>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Image Grid.Column="1" Source="{Binding Thumbnail}" Width="60" Height="60" Stretch="UniformToFill" Margin="0,0,12,0">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsImage}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" FontSize="13"/>
+                                        <TextBlock FontSize="11.5" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}">
+                                            <Run Text="{Binding ContentTypeLabel, Mode=OneWay}"/>
+                                            <Run Text=" · "/>
+                                            <Run Text="{Binding CreatedAtText, Mode=OneWay}"/>
+                                            <Run Text=" · "/>
+                                            <Run Text="{Binding SourceAppName, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="کپی" Command="{Binding DataContext.CopyItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="10,5" Margin="4,0,0,0"/>
+                                        <Button Content="سنجاق" Command="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="8,5" Margin="4,0,0,0"/>
+                                        <Button Content="علاقه‌مندی" Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="8,5" Margin="4,0,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentSection}" Value="{x:Static models:NavigationSection.Settings}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel Margin="4">
+                        <TextBlock Text="تنظیمات نرم‌افزار (XP تا Windows 11)" FontSize="18" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <CheckBox Content="اجرای خودکار با ویندوز" IsChecked="{Binding Settings.StartWithWindows}" Margin="0,0,0,10"/>
+                        <CheckBox Content="توقف موقت نظارت بر کلیپ‌بورد" IsChecked="{Binding Settings.MonitoringPaused}" Margin="0,0,0,10"/>
+                        <CheckBox Content="ذخیره تصاویر در حافظه محلی" IsChecked="{Binding Settings.SaveImages}" Margin="0,0,0,10"/>
+                        <CheckBox Content="فیلتر رمزهای عبور و کلیدهای حساس" IsChecked="{Binding Settings.FilterSensitiveData}" Margin="0,0,0,10"/>
+                        <WrapPanel Margin="0,8,0,14">
+                            <Button Content="تم تیره" Click="DarkTheme_Click" Padding="10,6" Margin="0,0,8,0"/>
+                            <Button Content="تم روشن" Click="LightTheme_Click" Padding="10,6"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,8,0,16">
+                            <Button Content="ذخیره تنظیمات" Command="{Binding SaveSettingsCommand}" Padding="14,8" Margin="0,0,8,0"/>
+                            <Button Content="خروجی پشتیبان (JSON)" Click="ExportBackup_Click" Padding="14,8" Margin="0,0,8,0"/>
+                            <Button Content="وارد کردن پشتیبان" Click="ImportBackup_Click" Padding="14,8" Margin="0,0,8,0"/>
+                            <Button Content="پاک‌سازی کامل حافظه" Click="ClearAllWithConfirm_Click" Padding="14,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" FontSize="12" Margin="0,8,0,0" Foreground="{DynamicResource AccentBrush}"/>
+        </Grid>
+
+        <Border Grid.Column="2" Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1,0,0,0" Padding="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                    <TextBlock Text="پوشه‌های شخصی" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBox Width="180" Text="{Binding NewFolderName, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Margin="0,0,6,0"/>
+                        <Button Content="ساخت پوشه" Command="{Binding CreateFolderCommand}" Padding="10,5"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Folders}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Content="انتقال" Command="{Binding DataContext.MoveSelectedToFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="7,3" FontSize="11" Margin="4,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Content="حذف" Command="{Binding DataContext.DeleteFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="7,3" FontSize="11"/>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="12.5"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="پیش‌نمایش و ویرایش محتوا" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Content="کپی مجدد" Command="{Binding CopyItemCommand}" CommandParameter="{Binding ActiveItem}" Padding="10,5" Margin="0,0,6,6"/>
+                        <Button Content="هرگز حذف نشود" Command="{Binding ToggleNeverDeleteCommand}" CommandParameter="{Binding ActiveItem}" Padding="10,5" Margin="0,0,6,6"/>
+                        <Button Content="نمایش تصویر کامل" Command="{Binding ViewFullImageCommand}" CommandParameter="{Binding ActiveItem}" Padding="10,5" Margin="0,0,6,6"/>
+                        <Button Content="حذف مورد" Command="{Binding DeleteItemCommand}" CommandParameter="{Binding ActiveItem}" Padding="10,5" Margin="0,0,6,6"/>
+                    </WrapPanel>
+                    <Image Source="{Binding ActiveItem.Thumbnail}" MaxHeight="190" Stretch="Uniform" Margin="0,0,0,10"/>
+                    <TextBox Text="{Binding EditableText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="240" Padding="10" FontFamily="Consolas" FontSize="12.5" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"/>
+                    <Button Content="ذخیره تغییرات متن" Command="{Binding SaveEditedTextCommand}" Padding="12,7" Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
